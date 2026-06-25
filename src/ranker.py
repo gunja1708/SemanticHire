@@ -3,15 +3,24 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-def get_similarity_score(candidate_text, jd_text):
 
-    candidate_embedding = model.encode(candidate_text)
+def get_embedding(text):
+    return model.encode(text)
 
-    jd_embedding = model.encode(jd_text)
 
-    score = cosine_similarity(
-        [candidate_embedding],
-        [jd_embedding]
+def get_similarity_score(embedding1, embedding2):
+
+    return cosine_similarity(
+        [embedding1],
+        [embedding2]
     )[0][0]
 
-    return score
+
+def get_section_similarity(section_text, jd_embedding):
+
+    section_embedding = get_embedding(section_text)
+
+    return get_similarity_score(
+        section_embedding,
+        jd_embedding
+    )
