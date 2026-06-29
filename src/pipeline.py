@@ -9,6 +9,11 @@ from src.scorer import (
     get_skill_match_score,
     get_career_history_score
 )
+from src.recruiter_reasoning import (
+    get_trajectory_score,
+    get_recency_score,
+    get_context_score
+)
 
 
 def rank_candidates(candidates, jd):
