@@ -1,62 +1,64 @@
-from src.retriever import fast_filter
+import json
+
 from src.pipeline import rank_candidates
 
-# Temporary Job Description
-jd = """
-Senior AI Engineer
+# ----------------------------
+# Load Candidates
+# ----------------------------
 
-Required Skills:
-Embeddings
-Vector Databases
-Retrieval Systems
-Ranking Systems
-Python
-Machine Learning
+candidates = []
 
-Preferred:
-LLMs
-Fine-tuning
-Production ML Systems
-"""
+with open("data/candidates.jsonl", "r", encoding="utf-8") as f:
+    for line in f:
+        candidates.append(json.loads(line))
 
-keywords = [
-    "machine learning",
-    "embeddings",
-    "faiss",
-    "pinecone",
-    "llm",
-    "nlp",
-    "retrieval",
-    "ranking"
-]
+print(f"Loaded {len(candidates)} candidates.")
 
-print("Finding candidates...")
+# ----------------------------
+# Load JD
+# ----------------------------
 
-candidates = fast_filter(
-    "data/candidates.jsonl",
-    keywords
-)
+with open("data/jd.txt", "r", encoding="utf-8") as f:
+    jd = f.read()
 
-print("Candidates Found:", len(candidates))
+# ----------------------------
+# Run Pipeline
+# ----------------------------
 
-# VERY IMPORTANT:
-# Only test on the first 20 candidates
-candidates = candidates[:20]
+results = rank_candidates(candidates, jd)
 
-print("Ranking candidates...")
+print("\nTOP 10 CANDIDATES\n")
 
-ranked = rank_candidates(
-    candidates,
-    jd
-)
+for rank, report in enumerate(results[:10], start=1):
 
-print("\nTop Candidates:\n")
+    candidate = report["candidate"]
+    profile = candidate["profile"]
 
-for i, (candidate, score) in enumerate(ranked, start=1):
+    print("=" * 90)
 
-    print(
-        f"{i}. {candidate['candidate_id']} -> {score:.4f}"
-    )
+    print(f"Rank : {rank}")
+    print(f"Candidate : {candidate['candidate_id']}")
+    print(f"Role : {profile['current_title']}")
+    print(f"Company : {profile['current_company']}")
 
-    print(candidate["profile"]["current_title"])
-    print("-" * 40)
+    print()
+
+    print(f"CrossEncoder Score : {report['crossencoder_score']:.3f}")
+    print(f"Recruiter Score   : {report['recruiter_score']:.3f}")
+    print(f"Overall Score     : {report['overall_score']:.3f}")
+
+    print("\nRecruiter Summary")
+    print(report["summary"])
+
+    print("\nModule Breakdown")
+
+    for module, info in report["breakdown"].items():
+
+        print(f"\n{module}")
+
+        print(f"Score : {info['score']:.2f}")
+
+        for reason in info["reasons"]:
+            print(" •", reason)
+
+    print("\n")

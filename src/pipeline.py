@@ -1,73 +1,108 @@
-from src.candidate_parser import candidate_to_text
-from src.ranker import (
-    get_embedding,
-    get_similarity_score
-)
-from src.scorer import (
-    get_experience_score,
-    get_signal_score,
-    get_skill_match_score,
-    get_career_history_score
-)
-from src.recruiter_reasoning import (
-    get_trajectory_score,
-    get_recency_score,
-    get_context_score
-)
+from src.ranker import get_embedding
+from src.retriever import retrieve
+from src.reranker import rerank_candidates
+from src.recruiter_engine import score_candidate
 
 
-def rank_candidates(candidates, jd):
+def rank_candidates(
+    candidates,
+    jd,
+    top_k_retrieve=100000,   # retrieve all embedded candidates
+    top_k_rerank= 500       # rerank only the top 500
+):
 
-    scores = []
+    # -------------------------------------------------------
+    # Step 1 : Encode Job Description
+    # -------------------------------------------------------
 
-    # Generate JD embedding ONLY ONCE
     jd_embedding = get_embedding(jd)
 
-    for candidate in candidates:
+    # -------------------------------------------------------
+    # Step 2 : FAISS Retrieval
+    # -------------------------------------------------------
 
-        # Convert candidate profile into text
-        candidate_text = candidate_to_text(candidate)
+    retrieved = retrieve(
+        jd_embedding,
+        top_k=top_k_retrieve
+    )
 
-        # Generate candidate embedding
-        candidate_embedding = get_embedding(candidate_text)
+    candidate_map = {
+        candidate["candidate_id"]: candidate
+        for candidate in candidates
+    }
 
-        # Semantic similarity
-        semantic_score = get_similarity_score(
-            candidate_embedding,
-            jd_embedding
+    retrieved_candidates = []
+
+    for candidate_id, semantic_score in retrieved:
+
+        if candidate_id not in candidate_map:
+            continue
+
+        retrieved_candidates.append(
+            (
+                candidate_map[candidate_id],
+                float(semantic_score)
+            )
         )
 
-        # Other scores
-        experience_score = get_experience_score(candidate)
+    print(f"Retrieved {len(retrieved_candidates)} candidates")
 
-        signal_score = get_signal_score(candidate)
-        career_score = get_career_history_score(candidate)
+    # -------------------------------------------------------
+    # Step 3 : CrossEncoder Reranking
+    # -------------------------------------------------------
 
-        skill_score = get_skill_match_score(
+    reranked = rerank_candidates(
+        retrieved_candidates,
+        jd
+    )
+
+    reranked = reranked[:top_k_rerank]
+
+    print(f"Reranked Top {len(reranked)} candidates")
+
+    # -------------------------------------------------------
+    # Step 4 : Recruiter Engine
+    # -------------------------------------------------------
+
+    final_results = []
+
+    for candidate, ce_score in reranked:
+
+        report = score_candidate(
             candidate,
             jd
         )
 
-        # Final hybrid score
-        final_score = (
-            0.40 * semantic_score
-            + 0.20 * skill_score
-            + 0.20 * career_score
-            + 0.10 * signal_score
-            + 0.10 * experience_score
+        recruiter_score = report["final_score"]
+
+        overall_score = (
+            0.75 * recruiter_score +
+            0.25 * ce_score
         )
 
-        scores.append(
-            (
-                candidate,
-                final_score
-            )
-        )
+        report["candidate"] = candidate
 
-    # Sort candidates by score (highest first)
-    scores.sort(
-        key=lambda x: x[1],
+        report["crossencoder_score"] = round(float(ce_score), 4)
+
+        report["recruiter_score"] = round(float(recruiter_score), 4)
+
+        report["overall_score"] = round(float(overall_score), 4)
+
+        final_results.append(report)
+
+    # -------------------------------------------------------
+    # Step 5 : Final Ranking
+    # -------------------------------------------------------
+
+    final_results.sort(
+        key=lambda x: (
+            x["overall_score"],
+            x["recruiter_score"],
+            x["crossencoder_score"]
+        ),
         reverse=True
     )
 
-    return scores
+    print(f"Final Ranked Candidates : {len(final_results)}")
+
+    return final_results

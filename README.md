@@ -1,136 +1,152 @@
-# SemanticHire
+# SemanticHire – AI-Powered Semantic Candidate Ranking Engine
 
-An AI-powered candidate ranking system that goes beyond keyword matching by using semantic search and structured candidate analysis.
-
-## Problem Statement
-
-Traditional Applicant Tracking Systems (ATS) rely heavily on keyword matching, causing highly relevant candidates to be overlooked while surfacing less suitable profiles.
-
-SemanticHire aims to rank candidates the way a recruiter would by understanding the semantic meaning of candidate profiles instead of simply counting keyword matches.
-
----
+SemanticHire is an AI-powered candidate ranking system that matches resumes with job descriptions using semantic search, transformer-based reranking, and recruiter-inspired evaluation instead of traditional keyword matching.
 
 ## Features
 
-* Semantic candidate-job matching using Sentence Transformers
-* A semantic retrieval and recruiter reasoning engine. based on semantic similarity, skills
-experience, and recruiter signals
-* Section-wise profile understanding (Summary, Career History, Skills)
-* Candidate explanation module showing why a candidate was selected
-* Fast retrieval pipeline for large candidate datasets
-* Support for 100,000+ candidate profiles using JSONL processing
+- Semantic resume retrieval using Sentence Transformers
+- Dense vector search with FAISS
+- CrossEncoder-based semantic reranking
+- Recruiter intelligence scoring engine
+- Human-readable candidate reasoning
+- End-to-end candidate ranking pipeline
+
+---
+
+## Architecture
+
+```
+                 Job Description
+                        │
+                        ▼
+          Sentence Transformer Embedding
+                        │
+                        ▼
+              FAISS Vector Retrieval
+                        │
+                        ▼
+           CrossEncoder Semantic Reranking
+                        │
+                        ▼
+            Recruiter Intelligence Engine
+        ┌─────────────────────────────────┐
+        │ • Role Alignment                │
+        │ • Relevant Experience           │
+        │ • Skill Evidence                │
+        │ • Career Trajectory             │
+        │ • Job Stability                 │
+        │ • Quantified Impact             │
+        │ • Resume Consistency            │
+        │ • Employment Gaps               │
+        └─────────────────────────────────┘
+                        │
+                        ▼
+              Final Candidate Ranking
+```
 
 ---
 
 ## Tech Stack
 
-* Python
-* Sentence Transformers
-* Scikit-learn
-* NumPy
-* JSON
-* Hugging Face Transformers
+- Python
+- Sentence Transformers
+- FAISS
+- CrossEncoder
+- NumPy
+- Scikit-learn
+- Natural Language Processing
+- Semantic Search
+- Information Retrieval
 
 ---
 
-## Project Structure
+## Project Workflow
 
-```text
-SemanticHire/
+1. Convert candidate profiles into dense vector embeddings.
+2. Build a FAISS vector index for efficient retrieval.
+3. Retrieve semantically similar candidates for a given job description.
+4. Rerank retrieved candidates using a CrossEncoder.
+5. Evaluate candidates using recruiter-inspired scoring.
+6. Generate recruiter reasoning and final ranking.
+
+---
+
+## Repository Structure
+
+```
+SemanticHire
 │
-├── data/
-├── src/
-│   ├── candidate_parser.py
-│   ├── ranker.py
-│   ├── scorer.py
+├── src
+│   ├── recruiter_engine.py
+│   ├── reranker.py
 │   ├── retriever.py
 │   ├── pipeline.py
-│   └── explainer.py
+│   ├── ranker.py
+│   ├── candidate_parser.py
+│   ├── reasoning.py
+│   └── data_loader.py
 │
-├── main.py
-├── test_pipeline.py
+├── build_embeddings.py
+├── build_faiss_index.py
+├── generate_submission.py
+├── app.py
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Pipeline
+## Key Highlights
 
-```
-Job Description
-        │
-        ▼
-Fast Candidate Retrieval
-        │
-        ▼
-Semantic Section Matching
-   ├── Summary
-   ├── Career History
-   └── Skills
-        │
-        ▼
-Hybrid Scoring
-        │
-        ▼
-Candidate Ranking
-        │
-        ▼
-Top Candidate Explanation
-```
+- Indexed and searched over **100,000 candidate profiles**.
+- Combined semantic retrieval with transformer-based reranking.
+- Designed a recruiter intelligence engine that evaluates candidates on multiple hiring dimensions.
+- Generated explainable recruiter-style reasoning for every recommendation.
 
 ---
 
-## Current Progress
-
-* Candidate profile parser
-* Sentence Transformer embeddings
-* Semantic similarity ranking
-* Hybrid scoring pipeline
-* Candidate explanation engine
-* Fast filtering for large datasets
-* Section-wise semantic matching
-* JSONL support for 100k+ candidates
-
 ---
+
+## Sample Output
+
+The project generates a ranked list of candidates for a given Job Description.
+
+- The **Top 100 ranked candidates** along with their recruiter scores and reasoning can be viewed by running `output.py`.
+- Each candidate includes:
+  - Candidate ID
+  - Rank
+  - Overall Score
+  - Recruiter Reasoning
+  - Detailed evaluation breakdown
+
+Example:
+
+```text
+Rank 1
+Candidate : CAND_0006567
+Role : Senior AI Engineer
+Company : Meta
+
+Overall Score : 0.81
+
+Reasoning:
+Strong role alignment, significant AI experience, and proven search/ranking expertise.
+Interview should validate unsupported listed skills.
+```
 
 ## Future Improvements
 
-* Career trajectory analysis
-* Recency-aware skill weighting
-* Company and domain context matching
-* Dynamic job description parsing
-* Explainable AI recruiter dashboard
-* Streamlit-based recruiter interface
+- Hybrid BM25 + Dense Retrieval
+- LLM-based recruiter reasoning
+- Learning-to-Rank models
+- Interactive recruiter dashboard
+- Real-time candidate search API
 
 ---
 
-## Installation
+## Author
 
-```bash
-git clone <repository-url>
+**Gunja**
 
-cd SemanticHire
-
-python -m venv .venv
-
-source .venv/bin/activate
-# Windows:
-# .venv\Scripts\activate
-
-pip install -r requirements.txt
-```
-
----
-
-## Run
-
-```bash
-python test_pipeline.py
-```
-
----
-
-## Vision
-
-SemanticHire is designed to help recruiters discover candidates based on true role fit rather than simple keyword overlap by combining semantic understanding with recruiter-inspired ranking signals.
+B.Tech Computer Engineering  
+Thapar Institute of Engineering & Technology

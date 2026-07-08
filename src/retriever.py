@@ -1,27 +1,37 @@
-import json
+import faiss
+import numpy as np
+
+index = faiss.read_index("outputs/candidate_index.faiss")
+
+candidate_ids = np.load(
+    "outputs/candidate_ids.npy",
+    allow_pickle=True
+)
 
 
-def fast_filter(filepath, keywords, min_matches=3):
+def retrieve(jd_embedding, top_k=20000):
 
-    shortlisted = []
+    query = np.array(
+        [jd_embedding],
+        dtype=np.float32
+    )
 
-    with open(filepath, "r", encoding="utf-8") as f:
+    faiss.normalize_L2(query)
 
-        for line in f:
+    scores, indices = index.search(
+        query,
+        top_k
+    )
 
-            candidate = json.loads(line)
+    results = []
 
-            text = str(candidate).lower()
+    for score, idx in zip(scores[0], indices[0]):
 
-            score = 0
+        results.append(
+            (
+                candidate_ids[idx],
+                float(score)
+            )
+        )
 
-            for keyword in keywords:
-
-                if keyword.lower() in text:
-                    score += 1
-
-            if score >= min_matches:
-
-                shortlisted.append(candidate)
-
-    return shortlisted
+    return results

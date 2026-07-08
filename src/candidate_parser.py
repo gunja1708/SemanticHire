@@ -2,71 +2,86 @@ def get_summary_text(candidate):
 
     profile = candidate["profile"]
 
-    text = f"""
-    Headline:
-    {profile["headline"]}
+    return f"""
+Current Role:
+{profile.get("current_title","")}
 
-    Current Title:
-    {profile["current_title"]}
-
-    Summary:
-    {profile["summary"]}
-    """
-
-    return text
+Headline:
+{profile.get("headline","")}
+"""
 
 
 def get_skills_text(candidate):
 
     skills = []
 
-    for skill in candidate["skills"]:
-        skills.append(skill["name"])
+    for skill in candidate.get("skills", []):
 
-    return ", ".join(skills)
+        skills.append(
+            f"""{skill.get("name","")}
+Proficiency: {skill.get("proficiency","")}
+Experience: {skill.get("duration_months",0)} months"""
+        )
+
+    return "\n".join(skills)
 
 
 def get_career_text(candidate):
 
-    text = ""
+    jobs = []
 
-    for job in candidate["career_history"]:
+    for job in candidate.get("career_history", []):
 
-        text += f"""
-        Company:
-        {job["company"]}
+        jobs.append(
+            f"""
+Role:
+{job.get("title","")}
 
-        Title:
-        {job["title"]}
+Company:
+{job.get("company","")}
 
-        Description:
-        {job["description"]}
-        """
+Duration:
+{job.get("duration_months",0)} months
 
-    return text
+Work:
+{job.get("description","")}
+"""
+        )
+
+    return "\n".join(jobs)
 
 
-def get_certification_text(candidate):
+def get_projects_text(candidate):
 
-    certs = []
+    projects = []
 
-    for cert in candidate["certifications"]:
-        certs.append(cert["name"])
+    for project in candidate.get("projects", []):
 
-    return ", ".join(certs)
+        projects.append(
+            f"""
+Project:
+{project.get("title","")}
+
+Description:
+{project.get("description","")}
+"""
+        )
+
+    return "\n".join(projects)
 
 
 def candidate_to_text(candidate):
 
     return f"""
-    {get_summary_text(candidate)}
+================ CURRENT ROLE ================
+{get_summary_text(candidate)}
 
-    Skills:
-    {get_skills_text(candidate)}
+================ PROFESSIONAL EXPERIENCE ================
+{get_career_text(candidate)}
 
-    Career:
-    {get_career_text(candidate)}
+================ PROJECTS ================
+{get_projects_text(candidate)}
 
-    Certifications:
-    {get_certification_text(candidate)}
-    """
+================ TECHNICAL SKILLS ================
+{get_skills_text(candidate)}
+"""
